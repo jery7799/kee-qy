@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /_build.py
+
+Sitemap: https://www.kee-qy.com/sitemap.xml

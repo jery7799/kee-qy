@@ -1,0 +1,106 @@
+/* =========================================================
+   KEE 子页面动效增强层（page-anim）
+   作用范围：所有非首页（index.html）的子页面
+   设计原则：仅「叠加」于 style.css 既有规则，不覆盖、不破坏；
+             尊重 prefers-reduced-motion 无障碍降级。
+   ========================================================= */
+
+/* ---------- 1. 滚动揭示（进入视口上滑淡入） ---------- */
+.pg-rv {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity .7s ease, transform .7s cubic-bezier(.22, 1, .36, 1);
+  will-change: opacity, transform;
+}
+.pg-rv.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 2. 页头：滚动后加阴影（initScrollHeader 已实现 .scrolled 切换） ---------- */
+.header.scrolled {
+  box-shadow: 0 6px 24px -10px rgba(0, 0, 0, .18);
+  transition: box-shadow .3s ease;
+}
+
+/* ---------- 3. 主导航：顶部链接 hover 下划线绘制 ---------- */
+.nav > li > a {
+  position: relative;
+}
+.nav > li > a::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  height: 2px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .3s ease;
+}
+.nav > li > a:hover::after,
+.nav > li.active > a::after {
+  transform: scaleX(1);
+}
+
+/* ---------- 4. 按钮 hover 品牌辉光（叠加既有 :hover 位移/变色） ---------- */
+.btn:hover {
+  box-shadow: 0 10px 26px -8px rgba(26, 92, 255, .55);
+}
+.intro-btn:hover,
+.doc-btn:hover {
+  box-shadow: 0 8px 22px -8px rgba(26, 92, 255, .5);
+}
+
+/* ---------- 5. 产品卡片 hover：品牌色辉光（保留既有 shadow-lg + 上浮） ---------- */
+.product-card:hover {
+  box-shadow: var(--shadow-lg), 0 20px 46px -16px rgba(26, 92, 255, .45);
+}
+
+/* ---------- 6. 页面横幅进入动画 ---------- */
+.page-banner {
+  animation: pgBannerIn .9s ease both;
+}
+@keyframes pgBannerIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 7. 返回顶部：进入视口轻微脉冲提示（仅一次） ---------- */
+.back-top.show {
+  animation: pgBackPulse 1.6s ease .2s 1;
+}
+@keyframes pgBackPulse {
+  0%   { transform: translateY(0) scale(1); }
+  50%  { transform: translateY(0) scale(1.08); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* ---------- 8. 点击水波纹（由 page-anim.js 注入 .pg-ripple） ---------- */
+.pg-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .55);
+  transform: translate(-50%, -50%) scale(0);
+  animation: pgRipple .6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes pgRipple {
+  to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+/* ---------- 9. 无障碍：减少动态偏好时全部降级 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pg-rv {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .page-banner,
+  .back-top.show {
+    animation: none !important;
+  }
+  .pg-ripple { display: none !important; }
+  * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
+}

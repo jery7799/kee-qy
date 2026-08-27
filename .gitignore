@@ -1,0 +1,14 @@
+# Python bytecode cache
+__pycache__/
+
+# Work artifacts: temporary verification screenshots & one-off scripts (not site source)
+_*.png
+_*.py
+!_build.py
+crop_models.py
+crop_products.py
+gen_news_thumbs.py
+
+# Local project memory / working dirs (not part of public site source)
+.workbuddy/
+output/

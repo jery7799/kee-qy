@@ -1,0 +1,109 @@
+/* ============================================================
+   首页动效增强（网站动画效果设计技能包）
+   作用域全部限定 body.home —— 不影响其他页面。
+   仅由 index.html 引用，纯增量，可随时删除本文件回退。
+   缓存清理：?v=20260825113000
+   ============================================================ */
+
+/* ---------- 1. Hero 文本进入动画（分层错落淡入上滑） ---------- */
+body.home .hero-anim { opacity: 0; }
+body.home .hero-anim.run {
+  animation: homeHeroIn .9s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes homeHeroIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 2. 滚动进入视口：上滑淡入 ---------- */
+body.home .home-reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .7s cubic-bezier(.22, 1, .36, 1),
+              transform .7s cubic-bezier(.22, 1, .36, 1);
+  will-change: opacity, transform;
+}
+body.home .home-reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 3. Hero 主按钮「了解详情」 ---------- */
+body.home .banner .btn { position: relative; overflow: hidden; }
+/* 悬停蓝色辉光（在 style.css 已有 translateY(-2px) 基础上叠加） */
+body.home .banner .btn:hover {
+  box-shadow: 0 12px 30px -6px rgba(var(--brand-rgb), .7);
+}
+/* 悬停右侧箭头滑入 */
+body.home .banner .btn::after {
+  content: "\2192";
+  display: inline-block;
+  margin-left: 0;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity .25s ease, transform .25s ease, margin-left .25s ease;
+}
+body.home .banner .btn:hover::after {
+  opacity: 1;
+  margin-left: 8px;
+  transform: translateX(0);
+}
+
+/* ---------- 4. 关于我们按钮「了解我们」增强 ---------- */
+body.home .intro .intro-btn { position: relative; overflow: hidden; }
+body.home .intro .intro-btn:hover {
+  box-shadow: 0 14px 28px -8px rgba(var(--brand-rgb), .65);
+}
+
+/* ---------- 5. 产品卡片（仅首页）：品牌色辉光 + 图片缩放增强 ---------- */
+body.home .products .list .product-card:hover {
+  border-color: var(--brand);
+  box-shadow: 0 16px 36px -10px rgba(var(--brand-rgb), .38);
+}
+body.home .products .list .product-card:hover .pic img {
+  transform: scale(1.12);
+}
+
+/* ---------- 6. Hero 翻页箭头按钮 hover ---------- */
+body.home .banner .hero-nav button {
+  transition: color .25s ease, transform .25s ease, background .25s ease;
+}
+body.home .banner .hero-nav button:hover {
+  color: #fff;
+  transform: scale(1.12);
+}
+
+/* ---------- 7. 应用领域按钮：点击水波纹 + 激活态轻微脉冲 ---------- */
+body.home .case .industry-btn { position: relative; overflow: hidden; }
+body.home .case .industry-btn.is-active::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--brand-rgb), .12);
+  animation: homeBtnPulse 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes homeBtnPulse {
+  0%, 100% { opacity: .5; }
+  50%      { opacity: 1; }
+}
+
+/* ---------- 8. 通用水波纹（JS 动态创建 .ripple） ---------- */
+body.home .ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .5);
+  transform: translate(-50%, -50%) scale(0);
+  animation: homeRipple .6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes homeRipple {
+  to { transform: translate(-50%, -50%) scale(12); opacity: 0; }
+}
+
+/* ---------- 9. 无障碍：尊重「减少动态效果」偏好 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body.home .hero-anim,
+  body.home .home-reveal { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
+  body.home .case .industry-btn.is-active::before { animation: none; }
+}

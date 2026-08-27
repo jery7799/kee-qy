@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
+  <rect width="600" height="450" fill="#EEEDFE"/>
+  <rect x="10" y="10" width="580" height="430" fill="none" stroke="#534AB7" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="300.0" y="213.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="37" fill="#534AB7">PH皮带半封闭模组</text>
+  <text x="300.0" y="274.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" fill="#534AB7" opacity="0.7">占位图 · 待替换</text>
+</svg>
