@@ -14,7 +14,7 @@ BASE = r"C:/WORKBUDDY/电商/kee_qy_new"
 SITE = {
     "tel1": "13712894698",
     "email": "panjie@kee-qy.com",
-    "addr": "广东省东莞市寮步镇沿河南路11号松湖智谷科技产业园2栋402室",
+    "addr": "广东省东莞市寮步镇沿河南路11号松湖智谷科技产业园2栋（F2栋）402室",
     "company": "东莞市启英机械设备有限公司",
     "brand": "KEE 启英",
     # 百度地图 JS API AK（免费）：去 https://lbsyun.baidu.com 控制台 → 创建应用 → 应用类型选「浏览器端」
@@ -244,7 +244,7 @@ def _jsonld_org(prefix=""):
 "email": "panjie@kee-qy.com",
 "address": {{
 "@type": "PostalAddress",
-"streetAddress": "寮步镇沿河南路11号松湖智谷科技产业园2栋402室",
+"streetAddress": "寮步镇沿河南路11号松湖智谷科技产业园2栋（F2栋）402室",
 "addressLocality": "东莞市",
 "addressRegion": "广东省",
 "postalCode": "523000",
@@ -1339,7 +1339,7 @@ INDUSTRY_NEWS_DATA = [
             "普通车床的重要组成部分有：主轴箱、进给箱、溜板箱、刀架、丝杠、导轨和床身。主轴箱的主要任务是将主电机传来的旋转运动经过一系列的变速机构使主轴得到所需的正反两种转向的不同转速，同时主轴箱分出部分动力将运动传给进给箱。进给箱中装有进给运动的变速机构，调整其变速机构，可得到所需的进给量或螺距，通过TBI丝杠和导轨将运动传至刀架以进行切削。由此可见，整个加工流程都离不开TBI滚珠丝杆的动力传送，其精度将直接决定了车床加工的稳定性。",
             "车床属于加工型设备，定期的维护是必不可少的，特别是核心传动元件——TBI滚珠丝杆的定期表面清理、性能检查以及润滑等环节需要落实到位。用户可以选择带有自润滑系统的TBI丝杆或者自己加装润滑系统，在使用中充分保证丝杆的润滑效果对设备能起到保护作用。",
             "目前车床的使用领域越来越广泛，高端数控车床也将成为未来制造业的主流发展方向，对于启英TBI滚珠丝杆的要求也会更加严格。",
-            "东莞市启英机械设备有限公司是华南地区较具实力的传动元件生产厂家及服务商，公司客户遍布全国各地。主营产品有SMC气动元件，直线滑轨，TBI滚珠丝杠，滚珠花键。联系方式：400-8399-928。",
+            "东莞市启英机械设备有限公司是华南地区较具实力的传动元件生产厂家及服务商，公司客户遍布全国各地。主营产品有SMC气动元件（SMC授权代理）、直线滑轨、TBI滚珠丝杠、滚珠花键等精密传动元件。",
         ],
     },
     {
@@ -1752,7 +1752,7 @@ MAP_HTML = '''<div id="company-map" style="height:340px;width:100%;border-radius
       + '<div style="text-align:center;max-width:580px">'
       +   '<div style="font-size:46px;line-height:1;margin-bottom:10px">📍</div>'
       +   '<div style="font-size:18px;font-weight:600;color:#1a2342;margin-bottom:10px">__COMPANY__</div>'
-      +   '<div style="font-size:14px;color:#4a5578;line-height:1.8;margin-bottom:18px">广东省东莞市寮步镇沿河南路11号<br>松湖智谷科技产业园<strong>2栋402室</strong></div>'
+      +   '<div style="font-size:14px;color:#4a5578;line-height:1.8;margin-bottom:18px">广东省东莞市寮步镇沿河南路11号<br>松湖智谷科技产业园<strong>2栋（F2栋）402室</strong></div>'
       +   '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">'
       +     '<a href="https://map.baidu.com/search/%E5%90%AF%E8%8B%B1%E6%9C%BA%E6%A2%B0%E8%AE%BE%E5%A4%87%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8" target="_blank" rel="noopener" style="padding:9px 18px;background:#135aa3;color:#fff;border-radius:4px;text-decoration:none;font-size:14px;display:inline-block">百度地图</a>'
       +     '<a href="https://uri.amap.com/search?keyword=%E5%90%AF%E8%8B%B1%E6%9C%BA%E6%A2%B0%E8%AE%BE%E5%A4%87%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8" target="_blank" rel="noopener" style="padding:9px 18px;background:#00b6f7;color:#fff;border-radius:4px;text-decoration:none;font-size:14px;display:inline-block">高德地图</a>'
