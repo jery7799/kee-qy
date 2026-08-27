@@ -1735,51 +1735,105 @@ def industry_news_detail(c):
 # 百度地图嵌入块（key / 地址 / 公司名 由 SITE 注入）；优先按公司名 POI 搜索定位，fallback 地址解析
 MAP_HTML = '''<div id="company-map" style="height:340px;width:100%;border-radius:8px;overflow:hidden;background:#EEEDFE"></div>
 <script>
-  window.__companyMapReady = false;
-  function initCompanyMap() {{
-    window.__companyMapReady = true;
-    var map = new BMap.Map("company-map");
-    function setMarker(point) {{
-      map.centerAndZoom(point, 17);
-      var marker = new BMap.Marker(point);
-      map.addOverlay(marker);
-      var opts = {{ width: 240, title: "{company}" }};
-      var info = new BMap.InfoWindow("{addr}", opts);
-      marker.addEventListener("click", function(){{ map.openInfoWindow(info, point); }});
-      map.openInfoWindow(info, point);
-    }}
-    // 优先按公司名 POI 搜索（百度已收录，定位更准）
-    var local = new BMap.LocalSearch(map, {{
-      renderOptions: {{ map: null, panel: null, autoViewport: false }},
-      onSearchComplete: function(results){{
-        if (local.getStatus() === BMAP_STATUS_SUCCESS && results && results.getPoi(0)) {{
-          setMarker(results.getPoi(0).point);
+(function(){
+  var isPreview = /github\\.io$/.test(location.hostname);
+  var mapEl = document.getElementById('company-map');
+  var form = document.getElementById('inquiryForm');
+  var msg = document.getElementById('formMsg');
+  var btn = document.getElementById('submitBtn');
+  function setMsg(type, text){
+    msg.className = 'form-msg ' + type;
+    msg.textContent = text;
+    msg.style.display = 'block';
+  }
+  if (isPreview) {
+    // ===== GitHub Pages 预览：百度地图 AK 白名单不含 github.io → 静态位置卡 =====
+    mapEl.innerHTML = '<div style="height:100%;width:100%;box-sizing:border-box;padding:28px 20px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#EEEDFE 0%,#dde6f5 100%)">'
+      + '<div style="text-align:center;max-width:580px">'
+      +   '<div style="font-size:46px;line-height:1;margin-bottom:10px">📍</div>'
+      +   '<div style="font-size:18px;font-weight:600;color:#1a2342;margin-bottom:10px">__COMPANY__</div>'
+      +   '<div style="font-size:14px;color:#4a5578;line-height:1.8;margin-bottom:18px">广东省东莞市寮步镇沿河南路11号<br>松湖智谷科技产业园<strong>2栋402室</strong></div>'
+      +   '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">'
+      +     '<a href="https://map.baidu.com/search/%E5%90%AF%E8%8B%B1%E6%9C%BA%E6%A2%B0%E8%AE%BE%E5%A4%87%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8" target="_blank" rel="noopener" style="padding:9px 18px;background:#135aa3;color:#fff;border-radius:4px;text-decoration:none;font-size:14px;display:inline-block">百度地图</a>'
+      +     '<a href="https://uri.amap.com/search?keyword=%E5%90%AF%E8%8B%B1%E6%9C%BA%E6%A2%B0%E8%AE%BE%E5%A4%87%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8" target="_blank" rel="noopener" style="padding:9px 18px;background:#00b6f7;color:#fff;border-radius:4px;text-decoration:none;font-size:14px;display:inline-block">高德地图</a>'
+      +     '<a href="https://www.google.com/maps/search/?api=1&query=%E6%9D%BE%E6%B9%96%E6%99%BA%E8%B0%B7%E7%A7%91%E6%8A%80%E4%BA%A7%E4%B8%9A%E5%9B%AD+%E4%B8%9C%E8%8E%9E" target="_blank" rel="noopener" style="padding:9px 18px;background:#4285f4;color:#fff;border-radius:4px;text-decoration:none;font-size:14px;display:inline-block">Google Maps</a>'
+      +   '</div>'
+      +   '<div style="margin-top:16px;font-size:12px;color:#8a93a6">GitHub Pages 预览 · 百度地图 AK 白名单不含 github.io</div>'
+      + '</div></div>';
+    // ===== 表单：预览模式用 mailto 唤起邮件客户端 =====
+    if (form) {
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        var name = form.name.value.trim();
+        var phone = form.phone.value.trim();
+        var model = form.model.value.trim();
+        var detail = form.detail.value.trim();
+        [form.name, form.phone, form.model].forEach(function(f){ f.classList.remove('invalid'); });
+        var ok = true, firstBad = null;
+        if(!name){ form.name.classList.add('invalid'); ok=false; if(!firstBad) firstBad=form.name; }
+        if(!phone || !/^[0-9\\-\\+\\s]{6,20}$/.test(phone)){ form.phone.classList.add('invalid'); ok=false; if(!firstBad) firstBad=form.phone; }
+        if(!model){ form.model.classList.add('invalid'); ok=false; if(!firstBad) firstBad=form.model; }
+        if(!ok){
+          setMsg('error','提交失败：请完善标红项（称呼、联系电话、所需型号为必填，电话格式需正确）。');
+          if(firstBad) firstBad.focus();
           return;
-        }}
-        // fallback：按地址解析
-        fallbackGeo();
-      }}
-    }});
-    function fallbackGeo() {{
-      var geo = new BMap.Geocoder();
-      geo.getPoint("{addr}", function(point){{
-        if (point) {{ setMarker(point); }}
-        else {{ showError('地址解析失败，请检查 SITE.addr 或百度 AK 的权限'); }}
-      }}, "东莞市");
-    }}
-    function showError(msg) {{
-      document.getElementById('company-map').innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#8a93a6;padding:0 16px;text-align:center">' + msg + '</div>';
-    }}
-    try {{ local.search("{company}"); }}
-    catch(e) {{ fallbackGeo(); }}
-  }}
-  setTimeout(function(){{
-    if (!window.__companyMapReady) {{
-      document.getElementById('company-map').innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#8a93a6;padding:0 16px;text-align:center">地图加载失败：请在 _build.py 的 SITE.baidu_ak 填入有效的百度地图 AK</div>';
-    }}
-  }}, 4000);
-</script>
-<script type="text/javascript" src="{baidu_src}"></script>'''
+        }
+        var subject = '【官网询价】' + name + ' - ' + model;
+        var body = '称呼：' + name + '\\n电话：' + phone + '\\n所需型号：' + model + '\\n需求描述：' + (detail || '（无）') + '\\n\\n—— 来自 GitHub Pages 预览站 jery7799.github.io/kee-qy';
+        var mailto = 'mailto:panjie@kee-qy.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        setMsg('success','正在唤起您的默认邮件客户端…若未弹出，请将以上信息发送至 panjie@kee-qy.com');
+        try { window.location.href = mailto; } catch(err) { window.open(mailto); }
+      }, true);
+    }
+  } else {
+    // ===== 生产站：动态加载百度地图 + callback 触发 init =====
+    window.__companyMapReady = false;
+    function initCompanyMap(){
+      window.__companyMapReady = true;
+      var map = new BMap.Map("company-map");
+      function setMarker(point){
+        map.centerAndZoom(point, 17);
+        var marker = new BMap.Marker(point);
+        map.addOverlay(marker);
+        var opts = { width: 240, title: "__COMPANY__" };
+        var info = new BMap.InfoWindow("__ADDR__", opts);
+        marker.addEventListener("click", function(){ map.openInfoWindow(info, point); });
+        map.openInfoWindow(info, point);
+      }
+      var local = new BMap.LocalSearch(map, {
+        renderOptions: { map: null, panel: null, autoViewport: false },
+        onSearchComplete: function(results){
+          if (local.getStatus() === BMAP_STATUS_SUCCESS && results && results.getPoi(0)) {
+            setMarker(results.getPoi(0).point);
+            return;
+          }
+          fallbackGeo();
+        }
+      });
+      function fallbackGeo(){
+        var geo = new BMap.Geocoder();
+        geo.getPoint("__ADDR__", function(point){
+          if (point) { setMarker(point); }
+          else { mapEl.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#8a93a6;padding:0 16px;text-align:center">地址解析失败，请检查 SITE.addr 或百度 AK 的权限</div>'; }
+        }, "东莞市");
+      }
+      try { local.search("__COMPANY__"); }
+      catch(e) { fallbackGeo(); }
+    }
+    setTimeout(function(){
+      if (!window.__companyMapReady) {
+        mapEl.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#8a93a6;padding:0 16px;text-align:center">地图加载失败：请在 _build.py 的 SITE.baidu_ak 填入有效的百度地图 AK</div>';
+      }
+    }, 4000);
+    var s = document.createElement('script');
+    s.type = 'text/javascript';
+    s.src = '__BAIDU_SRC__&callback=initCompanyMap';
+    document.body.appendChild(s);
+  }
+})();
+</script>'''
+PREVIEW_FLAG_JS = r'<script>window.__isStaticPreview = /github\.io$/.test(location.hostname);</script>'
 
 def contact():
     # 询价表单前端校验 + 成功/失败反馈（纯静态站无后端，成功为模拟提交）
@@ -1788,6 +1842,7 @@ def contact():
 (function(){
   var form = document.getElementById('inquiryForm');
   if (!form) return;
+  if (window.__isStaticPreview) return; // GitHub Pages 预览：表单改走 mailto
   var msg = document.getElementById('formMsg');
   var btn = document.getElementById('submitBtn');
   function setMsg(type, text){
@@ -1848,7 +1903,7 @@ def contact():
     baidu_src = "https://api.map.baidu.com/api?v=3.0&ak=" + SITE["baidu_ak"]
     if SITE.get("baidu_sk"):
         baidu_src += "&s=" + SITE["baidu_sk"]
-    map_block = MAP_HTML.format(baidu_src=baidu_src, addr=SITE["addr"], company=SITE["company"])
+    map_block = MAP_HTML.replace('__BAIDU_SRC__', baidu_src).replace('__ADDR__', SITE['addr']).replace('__COMPANY__', SITE['company'])
     FORM_LIVE = SITE.get("form_live", False)
     form_action = "form-handler.php" if FORM_LIVE else ""
     body = f'''<div class="page-banner"><div class="container"><h2>联系我们</h2></div></div>
@@ -1892,6 +1947,7 @@ def contact():
     </form>
   </div>
 </div>
+{PREVIEW_FLAG_JS}
 {FORM_JS}
 <h2 id="map">公司地图</h2>
 <p>公司位于{SITE['addr']}，地图位置如下（百度地图，可按地址自动定位）：</p>
